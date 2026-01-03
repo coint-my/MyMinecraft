@@ -1,0 +1,38 @@
+﻿  Source.cpp
+E:\myCodeProjects\MyTestMinecraft\MyCameraFly.h(73,27): warning C4244: -=: преобразование "double" в "GLfloat", возможна потеря данных
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyCameraFly.h(84,12): warning C4244: =: преобразование "double" в "GLfloat", возможна потеря данных
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyCameraFly.h(85,12): warning C4244: =: преобразование "double" в "GLfloat", возможна потеря данных
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyCameraFly.h(89,19): warning C4244: инициализация: преобразование "double" в "GLfloat", возможна потеря данных
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyCameraFly.h(90,19): warning C4244: инициализация: преобразование "double" в "GLfloat", возможна потеря данных
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyCameraFly.h(92,11): warning C4244: =: преобразование "double" в "GLfloat", возможна потеря данных
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyCameraFly.h(93,11): warning C4244: =: преобразование "double" в "GLfloat", возможна потеря данных
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyCameraFly.h(117,24): warning C4244: инициализация: преобразование "double" в "GLfloat", возможна потеря данных
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyShader.h(75,8): warning C4101: infoLog: неиспользованная локальная переменная
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MyShader.h(74,7): warning C4101: success: неиспользованная локальная переменная
+  (компиляция исходного файла "Source.cpp")
+  
+E:\myCodeProjects\MyTestMinecraft\MySimpleRayCast.h(73,27): warning C4018: <: несоответствие типов со знаком и без знака
+  (компиляция исходного файла "Source.cpp")
+  
+LINK : warning LNK4098: библиотека по умолчанию "LIBCMT" конфликтует с использованием других библиотек; используйте /NODEFAULTLIB:library
+LINK : warning LNK4098: библиотека по умолчанию "MSVCRT" конфликтует с использованием других библиотек; используйте /NODEFAULTLIB:library
+glew32s.lib(glew.obj) : warning LNK4099: "" PDB не найден с "glew32s.lib(glew.obj)" или на ""; компоновка объекта выполняется как при отсутствии отладочных данных
+  MyTestMinecraft.vcxproj -> E:\myCodeProjects\MyTestMinecraft\Debug\MyTestMinecraft.exe
