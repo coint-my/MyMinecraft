@@ -1,9 +1,16 @@
-#version 330 core
+//#version 330 core
+#version 430 core
 
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in vec3 aNorm;
 layout (location = 2) in vec2 aTexCoord;
-layout (location = 3) in mat4 aModel;
+
+struct InstanceData { mat4 model; };
+struct SortData { float distance; uint index; };
+
+// Тот же буфер, в который Compute Shader записал результат (binding = 1)
+layout (std430, binding = 1) buffer OutBuf { InstanceData visibleInstances[]; };
+layout (std430, binding = 3) buffer SortBuf { SortData sortData[]; };
 
 uniform mat4 view;
 uniform mat4 projection;
@@ -16,12 +23,22 @@ out vec4 FragPosLightSpace;
 
 void main()
 {
+    // Используем gl_InstanceID как индекс в отфильтрованном массиве
+    //mat4 model = visibleInstances[gl_InstanceID].model;
+
+    // 1. Узнаем, какой КУБ должен быть отрисован под текущим gl_InstanceID
+    uint actualIdx = sortData[gl_InstanceID].index;
+    // 2. Берем его матрицу
+    mat4 model = visibleInstances[actualIdx].model;
+
     // 1 ЕДИНСТВЕННЫЙ worldPos
-    vec4 worldPos = aModel * vec4(aPos, 1.0);
+    //vec4 worldPos = aModel * vec4(aPos, 1.0);
+    vec4 worldPos = model * vec4(aPos, 1.0);
 
     // 2 данные для fragment shader
     FragPos = worldPos.xyz;
-    norm  = mat3(transpose(inverse(aModel))) * aNorm;
+    //norm  = mat3(transpose(inverse(aModel))) * aNorm;
+    norm  = mat3(transpose(inverse(model))) * aNorm;
     uv      = aTexCoord;
 
     // 3 координаты в пространстве света

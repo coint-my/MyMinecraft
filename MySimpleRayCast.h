@@ -61,7 +61,7 @@ public:
         return false;
     }
 
-    int myUpdate(const std::vector<glm::mat4>& _list, const MyCameraFly& _cam)
+    int myUpdate(const std::vector<glm::mat4>& _list, const MyCamera& _cam)
     {
         glm::vec3 localOrigin = _cam.myGetPos();
         glm::vec3 localDir = _cam.myGetFront();

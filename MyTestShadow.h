@@ -21,10 +21,11 @@ public:
     const unsigned int SHADOW_WIDTH = 2048;
     const unsigned int SHADOW_HEIGHT = 2048;
 
-    void myUpdateMatrixLight(const MyCameraFly& _camera)
+    void myUpdateMatrixLight(const MyCamera& _camera)
     {
         // Позиция directional света (как солнце)
-        glm::vec3 lightPos(_camera.myGetPosition());
+        //glm::vec3 lightPos(_camera.myGetPosition());
+        glm::vec3 lightPos(_camera.myGetPos());
 
         // Ортографическая проекция (для directional light)
         glm::mat4 lightProjection = glm::ortho(-10.f, 10.f, -10.f, 10.f, 0.1f, 50.f);

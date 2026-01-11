@@ -8,12 +8,12 @@ class MyCameraFly : public MyCamera
 private:
 	GLfloat lastX = 400, lastY = 300;
 	bool firstMouse = true;
-
-	GLfloat deltaTime = 0.0f;
-	GLfloat lastFrame = 0.0f;
-
 	int _frame;
 	GLdouble _lastTime;
+	GLfloat lastFrame = 0.0f;
+protected:
+	GLfloat deltaTime = 0.0f;
+
 	enum { SYNCRONIZE_OFF, SYNCRONIZE_ON_60, SYNCRONIZE_ON_30 };
 public:
 	bool keys[1024] = { false };
@@ -36,10 +36,8 @@ public:
 
 	inline GLfloat myGetDeltaTime() const { return deltaTime; }
 
-	inline glm::vec3 myGetPosition() const { return Position; }
+	inline GLfloat myGetFPS() const { return _frame; }
 
-	inline glm::vec3 myGetFront() const { return Front; }
- 
 	void myEventKey(GLFWwindow* _window, int _key, int _scancode, int _action, int _mode)
 	{
 		if (_key >= 0 && _key < 1024)
@@ -111,7 +109,7 @@ public:
 		this->myUpdateCameraVectors();
 	}
 
-	void myUpdateCamera()
+	inline virtual void myUpdateCamera()
 	{
 		// Set frame time
 		GLfloat currentFrame = glfwGetTime();
@@ -122,15 +120,13 @@ public:
 		_frame++;
 		if (currentTime - _lastTime >= 0)
 		{
-			//std::cout << "frame second = " << _frame << std::endl;
+			std::cout << "frame second = " << _frame << std::endl;
 			_frame = 0;
 			_lastTime += 1.0;
 		}
-
-		myUpdateEventKeyboard();
 	}
 
-	void myUpdateEventKeyboard()
+	virtual void myUpdateEventKeyboard()
 	{
 		GLfloat velocity = this->MovementSpeed * deltaTime;
 		if (keys[GLFW_KEY_LEFT_SHIFT]) velocity = velocity * 10;
@@ -149,7 +145,7 @@ public:
 			this->Position -= this->Up * velocity;
 	}
 
-	void myUpdateCameraVectors() override
+	inline virtual void myUpdateCameraVectors()
 	{
 		// Calculate the new Front vector
 		glm::vec3 front;

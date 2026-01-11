@@ -110,7 +110,7 @@ public:
 		}
 	}
 
-	void myRenderOutline(const MyCameraFly& _camera)
+	void myRenderOutline(const MyCamera& _camera)
 	{
 		// Переключаем режим на линии
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);

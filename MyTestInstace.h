@@ -6,6 +6,8 @@
 #include "gl/glew.h"
 #include "MyPrimitiveCube.h"
 #include "MySimpleRayCast.h"
+#include "MyPhysix.h"
+#include "MyTestFirstPerson.h"
 
 class MyTestInstance
 {
@@ -15,8 +17,11 @@ private:
 
     MyPrimitiveCube cub;
     MySimpleRayCast rayCast;
-
+    MyPhysix myPhysix;
+public:
 	std::vector<glm::mat4> listInstance;
+private:
+    std::vector<MyPhysix::PhysicsBody*> listPhysix;
 
     void myInitVBO()
     {
@@ -31,11 +36,22 @@ public:
         if (VBO) glDeleteBuffers(1, &VBO);
 
         listInstance.clear();
+        
+        for (MyPhysix::PhysicsBody* ptr : listPhysix)
+        {
+            if ((*ptr).isStatic)
+            {
+                delete ptr;
+                ptr = nullptr;
+            }
+        }
+        auto new_end = std::remove(listPhysix.begin(), listPhysix.end(), nullptr);
+        listPhysix.erase(new_end, listPhysix.end());
 
         std::cout << "delete TestInstance" << std::endl;
     }
 
-	const int INSTANCE_COUNT = 1000;
+	const int INSTANCE_COUNT = 16384;
 
     inline GLuint myGetVAO() const { return cub.myGetVAO(); }
 
@@ -50,18 +66,31 @@ public:
             listInstance.data());
     }
 
-	void myInitialize(GLFWwindow* _window, const MyCameraFly& _cameraFly)
+	void myInitialize(GLFWwindow* _window, MyTestFirstPerson& _testPerson)
 	{
         indCub = -1;
         cub.myInitialize();
         int y = 0, z = 0;
+
         for (int i = 0; i < INSTANCE_COUNT; i++)
         {
+            MyPhysix::PhysicsBody* b = new MyPhysix::PhysicsBody;
+
             if (i % 100 == 0) { y++; z = 0; }
-            glm::vec3 pos = glm::vec3((i % 10) * 1, y, (z / 10) * 1);
+            glm::vec3 pos = glm::vec3((i % 50) * 1, sin(i % 50) * 1, (i / 50) * 1);
             z++;
 
-            glm::mat4 model = glm::translate(glm::mat4(1.0f), pos);
+            // transform
+            b->position = { pos.x, pos.y, pos.z };
+            b->collider.halfSize = glm::vec3(0.5f);
+            // physics
+            b->velocity = glm::vec3(0);
+            b->isStatic = true;
+            b->mass = 0.0f;
+            b->friction = 0.1f;
+            listPhysix.push_back(b);
+
+            glm::mat4 model = glm::translate(glm::mat4(1.0f), b->position);
             listInstance.push_back(model);
         }
 
@@ -72,7 +101,7 @@ public:
 
         std::size_t vec4Size = sizeof(glm::vec4);
 
-        glEnableVertexAttribArray(3);
+        /*glEnableVertexAttribArray(3);
         glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), (void*)0);
 
         glEnableVertexAttribArray(4);
@@ -87,13 +116,16 @@ public:
         glVertexAttribDivisor(3, 1);
         glVertexAttribDivisor(4, 1);
         glVertexAttribDivisor(5, 1);
-        glVertexAttribDivisor(6, 1);
+        glVertexAttribDivisor(6, 1);*/
 
         myUpdateMatrixShader();
 	}
 
-    void myUpdate(const GLfloat _deltaTime, const MyCameraFly& _cameraFly)
+    void myUpdate(const GLfloat _deltaTime, MyTestFirstPerson& _person, GLFWwindow* _window)
     {
-        indCub = rayCast.myUpdate(listInstance, _cameraFly);
+        _person.UpdateCharacter(_person.player, listPhysix, _window, _person.camFps.myGetFront(),
+            _person.camFps.myGetRight(), _deltaTime);
+
+        indCub = rayCast.myUpdate(listInstance, _person.camFps);
     }
 };

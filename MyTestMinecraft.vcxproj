@@ -138,11 +138,14 @@
   <ItemGroup>
     <ClInclude Include="MyCamera.h" />
     <ClInclude Include="MyCameraFly.h" />
+    <ClInclude Include="MyGPUCulling.h" />
     <ClInclude Include="MyOutlineShader.h" />
+    <ClInclude Include="MyPhysix.h" />
     <ClInclude Include="MyPrimitiveCube.h" />
     <ClInclude Include="MyScreen.h" />
     <ClInclude Include="MyShader.h" />
     <ClInclude Include="MySimpleRayCast.h" />
+    <ClInclude Include="MyTestFirstPerson.h" />
     <ClInclude Include="MyTestInstace.h" />
     <ClInclude Include="MyTestShadow.h" />
   </ItemGroup>

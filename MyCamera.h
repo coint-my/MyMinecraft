@@ -44,6 +44,12 @@ public:
 	}
     inline glm::vec3 myGetPos() const { return Position; }
 
+	inline void mySetPos(const glm::vec3& _pos) { Position = _pos; }
+
+	inline glm::vec3 myGetFront() const { return Front; }
+
+	inline glm::vec3 myGetRight() const { return Right; }
+
 	// Returns the view matrix calculated using Eular Angles and the LookAt Matrix
 	inline glm::mat4 myGetViewMatrix() const
 	{

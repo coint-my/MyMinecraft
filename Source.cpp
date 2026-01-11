@@ -14,6 +14,8 @@
 #include "MyTestShadow.h"
 #include "MyOutlineShader.h"
 #include "MyScreen.h"
+#include "MyTestFirstPerson.h"
+#include "MyGPUCulling.h"
 
 //ширина и высота окна
 int MyScrren::WID = 800;
@@ -21,7 +23,9 @@ int MyScrren::HEI = 600;
 //окно OpenGL
 GLFWwindow* window;
 //камера полета
-MyCameraFly cameraFly(0.0f, 0.0f, -1.0f);
+//MyCameraFly cameraFly(0.0f, 0.0f, -1.0f);
+//fps
+MyTestFirstPerson firstPerson(glm::vec3(2, 15, 1));
 //шейдер
 MyShader shaderSimple;
 MyShader shaderInstance;
@@ -33,6 +37,8 @@ MyTestInstance testInstance;
 MyTestShadow shadow;
 //outline class
 MyOutlineShader outline;
+//оптимизация отрисовки кубов
+MyGPUCulling myCulling;
 
 GLuint VAO, VBO;
 
@@ -86,15 +92,12 @@ void myGenerateVao()
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_TRUE, 3 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	/*shaderSimple.use();
-	shaderSimple.setMat4("projection", cameraFly.myGetPerspective(WID, HEI));
-	shaderSimple.setMat4("view", cameraFly.myGetViewMatrix());
-	shaderSimple.setMat4("model", glm::mat4(1));*/
-
 	testCube.myInitialize();
-	testInstance.myInitialize(window, cameraFly);
+	testInstance.myInitialize(window, firstPerson/*, cameraFly*/);
 	shadow.myInitialize();
 	outline.myInitialize(testCube.myGetVAO());
+	myCulling = MyGPUCulling("shader/testCullingV.txt");
+	myCulling.myInitialize(testInstance.listInstance);
 
 	glEnable(GL_DEPTH_TEST);
 }
@@ -104,31 +107,32 @@ void myEventKey(GLFWwindow* _window, int _key, int _scancode, int _action, int _
 	if (_key == GLFW_KEY_ESCAPE && _action == GLFW_PRESS)
 		glfwSetWindowShouldClose(window, GL_TRUE);
 
-	cameraFly.myEventKey(_window, _key, _scancode, _action, _mode);
-
+	//cameraFly.myEventKey(_window, _key, _scancode, _action, _mode);
+	firstPerson.myEventKey(_key, _scancode, _action, _mode);
 	//printf("key = {%i}, action = {%i}\n", _scancode, _action);
 }
 
 void myEventMouseButton(GLFWwindow* _window, int _button, int _action, int _mods)
 {
-	cameraFly.myEventMouseButton(_window, _button, _action, _mods);
+	//cameraFly.myEventMouseButton(_window, _button, _action, _mods);
+	firstPerson.myEventMouseButton(_window, _button, _action, _mods);
 }
 
 void myEventMouseMove(GLFWwindow* _window, double _xpos, double _ypos)
 {
-	//printf("move x = {%.1f} y = {%.1f} \n", _xpos, _ypos);
-	cameraFly.myEventMouseMove(_window, _xpos, _ypos);
+	//cameraFly.myEventMouseMove(_window, _xpos, _ypos);
+	firstPerson.myEventMouseMove(_xpos, _ypos);
 }
 
 void myEventMouseScroll(GLFWwindow* _window, double _xoffset, double _yoffset)
 {
-	cameraFly.myEventMouseScroll(_window, _xoffset, _yoffset);
+	//cameraFly.myEventMouseScroll(_window, _xoffset, _yoffset);
 }
 
 void myRender()
 {
 	//----------------test shadow
-	shadow.myUpdateMatrixLight(cameraFly);
+	shadow.myUpdateMatrixLight(firstPerson.camFps);
 
 	glBindVertexArray(testInstance.myGetVAO());
 	glDrawElementsInstanced(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0, testInstance.INSTANCE_COUNT);
@@ -141,22 +145,26 @@ void myRender()
 	glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
-	cameraFly.myUpdateCamera();
-	testInstance.myUpdate(cameraFly.myGetDeltaTime(), cameraFly);
+	//cameraFly.myUpdateCamera();
+	firstPerson.myUpdateCamera();
 
 	// Create transformations
-	glm::mat4 view = cameraFly.myGetViewMatrix();
-	glm::mat4 projection = cameraFly.myGetPerspective();
+	glm::mat4 view = firstPerson.camFps.myGetViewMatrix();//cameraFly.myGetViewMatrix();
+	glm::mat4 projection = firstPerson.camFps.myGetPerspective();//cameraFly.myGetPerspective();
 	
 	//---------shadow
 	shadow.myActivateShadowTexture(shaderInstance);
 	//---------shadow
+
+	//---------test Culling
+	myCulling.myRenderStart(firstPerson.camFps);
+	//---------end Culling
 	
 	//---------Draw Instance
 	shaderInstance.use();
 	shaderInstance.setMat4("view", view);
 	shaderInstance.setMat4("projection", projection);
-	shaderInstance.setVec3("viewPos", cameraFly.myGetPosition());
+	shaderInstance.setVec3("viewPos", firstPerson.camFps.myGetPos()/*cameraFly.myGetPos()*/);
 	shaderInstance.setMat4("lightSpaceMatrix", shadow.myGetSpaceMatrix());
 
 	// GL_CW (Clockwise): Обход вершин по часовой стрелке = передняя грань
@@ -164,8 +172,13 @@ void myRender()
 
 	// 3. Указываем, какие грани отсекать (обычно задние)
 	glCullFace(GL_BACK); // Или GL_FRONT, если задали GL_CW и хотите отсекать то, что увидите
+
+	// Привязываем буфер с видимыми матрицами к binding 1, как указано в шейдере
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, myCulling.outputSSBO);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, myCulling.sortSSBO);
 	glBindVertexArray(testInstance.myGetVAO());
-	glDrawElementsInstanced(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0, testInstance.INSTANCE_COUNT);
+	myCulling.myRenderEnd();
+	//glDrawElementsInstanced(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0, testInstance.INSTANCE_COUNT);
 	//---------End Draw Instance
 
 	//---------test end stencil
@@ -173,7 +186,7 @@ void myRender()
 	{
 		outline.myUpdateMatrix(testInstance.myGetMatrixSelectCub(testInstance.myGetIndexCub()));
 
-		outline.myRenderOutline(cameraFly);
+		outline.myRenderOutline(firstPerson.camFps);
 	}
 	//---------Draw cube crosshair
 	shaderSimple.use();
@@ -192,7 +205,12 @@ void myRefreshViewport(GLFWwindow* _window, int _width, int _height)
 	MyScrren::WID = _width;
 	MyScrren::HEI = _height;
 
-	cameraFly.myGetPerspective();
+	//cameraFly.myGetPerspective();
+}
+
+void myUpdate()
+{
+	testInstance.myUpdate(firstPerson.camFps.myGetDeltaTime(), firstPerson, window);
 }
 
 int main()
@@ -251,6 +269,8 @@ int main()
 	while (!glfwWindowShouldClose(window))
 	{
 		glfwPollEvents();
+
+		myUpdate();
 
 		myRender();
 
